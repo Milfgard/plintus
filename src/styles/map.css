@@ -1,0 +1,419 @@
+/* ---- Карта квартиры: поэтажный план на листе, как в техпаспорте БТИ ---- */
+
+.scene--map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.apartment-map {
+  box-sizing: border-box;
+  width: 1560px;
+  margin-top: 64px;
+  padding: 26px 44px 24px;
+}
+
+.map-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--brown-dark);
+}
+
+.map-kicker {
+  margin: 0;
+  font: italic 22px/1.2 var(--font-text);
+  color: var(--ink-soft);
+  letter-spacing: 0.03em;
+}
+
+.map-title {
+  margin: 4px 0 0;
+  font: 60px/1 var(--font-title);
+  font-weight: 400;
+  color: var(--terracotta-dark);
+}
+
+/* Счёт выселенных — штемпель. */
+.map-stamp {
+  margin: 0 8px 6px 0;
+  padding: 8px 18px 4px;
+  font: 28px/1.1 var(--font-title);
+  color: var(--terracotta-dark);
+  border: 3px solid var(--terracotta-dark);
+  transform: rotate(-3deg);
+}
+
+.map-stamp b {
+  font-size: 40px;
+  font-weight: 400;
+}
+
+.map-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.map-hint {
+  margin: 14px 0 0;
+  font: italic 22px/1.3 var(--font-text);
+  color: var(--ink-soft);
+}
+
+/* ---- Чертёж ---- */
+
+.plan {
+  position: relative;
+  flex: none;
+}
+
+.plan-drawing {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.plan-floor {
+  fill: rgba(255, 251, 238, 0.6);
+}
+
+.plan-floor--hall {
+  fill: rgba(227, 210, 173, 0.4);
+}
+
+.plan-hatch-line {
+  stroke: var(--brown);
+  stroke-width: 1.6;
+}
+
+.plan-wall--outer {
+  fill: url(#plan-hatch);
+}
+
+.plan-wall--partition {
+  fill: var(--brown-dark);
+}
+
+.plan-contour {
+  fill: none;
+  stroke: var(--brown-dark);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+}
+
+.plan-window-frame {
+  fill: var(--paper-light);
+}
+
+.plan-window-line {
+  stroke: var(--brown-dark);
+  stroke-width: 2;
+}
+
+.plan-door-leaf {
+  stroke: var(--brown-dark);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.plan-door-swing {
+  fill: none;
+  stroke: var(--brown);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+}
+
+.plan-fixture {
+  fill: var(--paper-light);
+  stroke: var(--brown);
+  stroke-width: 2;
+}
+
+.plan-fixture-line {
+  fill: none;
+  stroke: var(--brown);
+  stroke-width: 1.6;
+}
+
+.plan-checker {
+  fill: var(--brown);
+  opacity: 0.6;
+}
+
+.plan-carpet {
+  fill: var(--terracotta);
+  stroke: var(--brown-dark);
+  stroke-width: 1.5;
+}
+
+.plan-carpet-fringe {
+  stroke: var(--terracotta-dark);
+  stroke-width: 2;
+}
+
+.plan-soapdish {
+  fill: #d8b9c4;
+  stroke: var(--brown);
+  stroke-width: 1.5;
+}
+
+.plan-mirror {
+  stroke: var(--dusty-blue);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.plan-crack {
+  fill: #140d08;
+}
+
+.plan-locked-fill {
+  fill: url(#plan-locked);
+}
+
+.plan-locked-line {
+  stroke: rgba(150, 65, 42, 0.32);
+  stroke-width: 3;
+}
+
+.plan-hall-name {
+  font: 30px var(--font-title);
+  fill: var(--brown);
+}
+
+/* «Вы здесь» — как на схеме эвакуации. */
+.plan-you-dot {
+  fill: var(--cadmium);
+}
+
+.plan-you-ring {
+  fill: none;
+  stroke: var(--cadmium);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plan-you-pulse 2s ease-out infinite;
+}
+
+.plan-you-label {
+  font: italic 24px var(--font-text);
+  fill: var(--cadmium);
+}
+
+@keyframes plan-you-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.plan-resident-name {
+  font: 22px var(--font-title);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper-light);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* Убыл: имя бледное, зачёркнуто; без подложки, иначе зачёркивание расплывается. */
+.plan-resident--gone .plan-resident-name {
+  fill: var(--muted);
+  stroke: none;
+  text-decoration: line-through;
+}
+
+/* ---- Кнопки комнат поверх чертежа ---- */
+
+.plan-room {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.plan-room:hover,
+.plan-room:focus-visible {
+  background-color: rgba(226, 185, 104, 0.3);
+}
+
+.plan-room:focus-visible {
+  outline: 3px dashed var(--ochre-dark);
+  outline-offset: -8px;
+}
+
+/* Подпись комнаты: «№ Название», у запертой — штамп и причина. Точка привязки — верх-середина. */
+.plan-room-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.plan-room-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-room-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  padding-top: 3px;
+  font: 22px/1 var(--font-title);
+  color: var(--brown-dark);
+  background: var(--paper-light);
+  border: 2px solid var(--brown-dark);
+  border-radius: 50%;
+}
+
+.plan-room-name {
+  font: 38px/1.15 var(--font-title);
+  color: var(--brown-dark);
+  text-shadow:
+    0 0 6px var(--paper-light),
+    0 0 2px var(--paper-light);
+}
+
+.plan-room:hover .plan-room-name,
+.plan-room:focus-visible .plan-room-name {
+  color: var(--terracotta-dark);
+}
+
+.plan-room--locked {
+  cursor: not-allowed;
+}
+
+.plan-room--locked .plan-room-name {
+  color: var(--muted);
+}
+
+.plan-room-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* «Заперто» — резиновый штамп. */
+.plan-room-lock-stamp {
+  padding: 4px 16px 0;
+  font: 32px/1.1 var(--font-title);
+  color: var(--cadmium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 3px solid var(--cadmium);
+  transform: rotate(-6deg);
+  background: rgba(248, 239, 220, 0.85);
+}
+
+.plan-room-lock-reason {
+  width: 280px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  font: italic 21px/1.35 var(--font-text);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  background: rgba(248, 239, 220, 0.92);
+  border-left: 4px solid var(--cadmium);
+}
+
+/* ---- Легенда: кто прописан и сколько выпито чашек чая ---- */
+
+.map-legend {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-legend-title {
+  margin: 0 0 8px;
+  font: 30px/1.1 var(--font-title);
+  font-weight: 400;
+  color: var(--brown-dark);
+}
+
+.map-residents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-resident {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.map-resident-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.map-resident-name {
+  display: block;
+  font: 700 21px/1.2 var(--font-text);
+  color: var(--ink);
+}
+
+.map-resident-where {
+  display: block;
+  font: italic 18px/1.2 var(--font-text);
+  color: var(--ink-soft);
+}
+
+.map-resident-status {
+  padding: 4px 10px 1px;
+  font: 20px/1 var(--font-title);
+  border: 2px solid currentColor;
+}
+
+.map-resident--present .map-resident-status {
+  color: var(--olive-dark);
+}
+
+.map-resident--gone .map-resident-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.map-resident--gone .map-resident-status {
+  color: var(--cadmium);
+  transform: rotate(-4deg);
+}
+
+/* Чашки чая (поражения за игру) — строка под списком, тем же шрифтом, что заголовок «Прописаны». */
+.map-tea {
+  margin: 20px 0 0;
+  padding-top: 12px;
+  font: 30px/1.1 var(--font-title);
+  color: var(--brown-dark);
+  border-top: 1px solid rgba(107, 74, 50, 0.3);
+}
+
+.map-tea b {
+  font-weight: 400;
+  color: var(--terracotta-dark);
+}

@@ -1,0 +1,455 @@
+# Манифест арта «Критики чистого плинтуса» (арт-библия, «Состав изображений»).
+#
+# Полный промпт = edit_preamble (только для mode: edit) + content + frame + style_tail.
+# Посмотреть итоговый текст и оценку: python tools/art/generate.py render <id>   (без --yes ничего не вызывает)
+#
+# Поля изображения:
+#   id       — имя для CLI; сырой результат API пишется в tools/art/out/<id>.png
+#   file     — имя по арт-библии (для фонов это и есть финальный файл в assets/)
+#   kind     — background | portraits | items | endings (как нарезать и к какому размеру приводить)
+#   size     — размер запроса к gpt-image-2 (правила validate_image_size: кратно 16, до 3840, до 3:1)
+#   mode     — generate (без референса) | edit (с листом стиля style_ref)
+#   grid     — для листов: строки и столбцы
+#   sprites  — для листов: финальные файлы в assets/ по ячейкам слева направо, сверху вниз
+#   bounds   — НЕОБЯЗАТЕЛЬНО, ручные границы ячеек, если лист вышел с неровной сеткой:
+#                bounds:
+#                  rows: [0, 702, 1440]                      # y-линии, включая края листа
+#                  cols: [0, 655, 1290, 1925, 2560]          # x-линии, общие для всех строк
+#                  # или по строкам: cols: [[0, 650, ...], [0, 640, ...]]
+#              Значения — пиксели листа или доли от 0 до 1. Можно задать только rows или только cols,
+#              вторая ось найдётся автоматически. На хэш промпта не влияет.
+#   slice    — НЕОБЯЗАТЕЛЬНО, параметры нарезки: multi_part (спрайты из нескольких кусков),
+#              tolerance (допуск цвета фона в ΔE, по умолчанию подбирается по листу), shade (true/false —
+#              снимать ли тени и мазки оттенка фона, по умолчанию true), holes (true/false — делать ли
+#              прозрачными замкнутые просветы фона внутри объекта, по умолчанию true).
+#   copies   — НЕОБЯЗАТЕЛЬНО, для листов: {файл в assets/: спрайт этого листа} — нарезка пишет файл копией
+#              спрайта (эмоции, которых нет на листе). На хэш промпта не влияет.
+#   pending_game — НЕОБЯЗАТЕЛЬНО, true: лист выдаёт файлы, которых ещё нет в составе арта игры (src/data);
+#              сверка манифеста с игрой их пропускает. Убрать, когда персонажи появятся в src/data.
+#   experimental_size — НЕОБЯЗАТЕЛЬНО, true: размер больше 2560x1440 (экспериментальная зона API) выбран
+#              осознанно; без флага такой размер манифест не принимает.
+#
+# Портреты нормализуются по персонажу (имя спрайта chars/<персонаж>_<эмоция>.png), а не по строке листа:
+# персонаж может занимать строку (листы hd_* 1×4) или столбец (лист minor 3×2).
+
+style_ref: assets/bg/kitchen.png
+sheet_background: "#3DBBE0"
+
+style_tail: >-
+  Soviet children's book illustration of the 1960s–70s, hand-painted gouache on textured paper,
+  visible brushwork, soft dark painted outlines, simplified warm shapes, muted palette of ochre,
+  terracotta, warm brown, olive, dusty blue and cream white with a single cadmium red accent,
+  cozy late-Soviet apartment mood, gentle humor, no text, no lettering, no photorealism, no 3D render.
+
+edit_preamble: >-
+  Create a completely new image. The attached image is a style reference only: paint the new image
+  in exactly the same manner as the attached one — the same gouache brushwork, the same soft dark
+  painted outlines, the same muted warm palette and the same gentle light — as if by the same
+  illustrator for the same book. Do not copy the attached image's room, objects, layout or
+  composition, and do not continue or modify it.
+
+images:
+
+  # 1. Лист стиля: рендерится первым, без референса. После нарезки assets/bg/kitchen.png
+  #    становится референсом всех остальных запросов.
+  - id: kitchen
+    file: bg/kitchen.png
+    kind: background
+    size: 1920x1088
+    mode: generate
+    content: |
+      A wide interior view of a small kitchen in a late-Soviet apartment, seen straight-on from adult eye level, facing one long wall like a theatre stage set. The upper wall is covered with faded wallpaper with a small repeating pattern; pale glazed tiles above the stove and the sink; painted water pipes; white enamel; a checked oilcloth on the table. Soft warm morning light comes from a small window above the table.
+
+      The objects, from left to right, each standing apart with plain wall visible between them, so that every object reads as a clear separate silhouette:
+      1. Far left, about 5–15% of the width: the kitchen doorway with a white-painted wooden door standing ajar. On the floor just to the right of the door lies one single worn house slipper of brown checked felt, trodden down at the heel, alone and not touching anything.
+      2. Left, about 17–34% of the width: a white enamel four-burner gas stove with an oven door, standing a little away from the wall so that a narrow dark gap is visible beside and behind it. A dented kettle sits on one burner; the kettle is cadmium red, the only red object in the picture.
+      3. On the wall above and to the left of the stove, in the upper third of the image: a small tear-off wall calendar — a thick block of paper sheets on a cardboard backing — its marks only illegible brush dabs.
+      4. Center, about 38–56% of the width: a white enamel sink with a single tap, set on a low wooden cabinet. The small door of the cabinet under the sink stands wide open and shows a dark, empty space inside; drain pipes go down into it.
+      5. Center-right, about 58–75% of the width: a small kitchen table covered with a checked oilcloth, two stools tucked under it, a plate with a piece of bread crust and some crumbs on the table. On the wall above the table, in the upper third: a small boxy wall radio speaker (a Soviet "radio point") with a fabric grille and one knob, its thin cord running along the wall, and beside it the small window with short curtains.
+      6. Right, about 78–94% of the width: a tall, rounded, white "ZiL" refrigerator with a chrome lever handle — one plain, calm shape.
+    frame: |
+      Composition requirements (a game background in 16:9; the whole image is used):
+      - The line where the wall meets the floor runs at about 63% of the image height. Below it, the lower third of the image is calm, empty floor — plain worn linoleum with a faint pattern — with no objects on it, because a dialogue window will cover it. The furniture, the open cabinet door and the slipper rest on that line, above the lower third.
+      - The right third of the image is uncluttered: only the refrigerator and plain wall there, no small details, because a character portrait will stand in front of it.
+      - Every listed object lies fully inside the frame: at least 5% away from the left and right edges and below the top 6% of the image; nothing important is cut off. Important objects sit in the middle band of the image, between about 8% and 63% of its height.
+      - The listed objects do not overlap one another.
+      - No people, no cockroaches, no insects and no animals anywhere.
+      - No text, letters or numbers anywhere; the calendar and every paper show only illegible brush marks.
+
+  - id: bathroom
+    file: bg/bathroom.png
+    kind: background
+    size: 1920x1088
+    mode: edit
+    content: |
+      A wide interior view of a small combined bathroom in the same late-Soviet apartment, seen straight-on from adult eye level, facing one wall like a theatre stage set. Pale glazed tiles up to shoulder height, painted wall above them, painted water pipes, white enamel. A bare lightbulb hanging on a cord from the ceiling gives warm light.
+
+      The objects, from left to right, each standing apart with plain wall visible between them, so that every object reads as a clear separate silhouette:
+      1. Left, about 5–34% of the width: a long cast-iron bathtub with white enamel on short feet, seen from the side, its rim at about 52% of the image height; a simple tap and a shower hose above its far end.
+      2. On the wall above the bathtub, in the upper third of the image (about 12–26% of the width): a small wooden wall cabinet painted cream, its door slightly open, a few jars visible inside.
+      3. Center, about 40–58% of the width: a white enamel washbasin on a pedestal, with a single chrome tap from which one clear drop of water is falling. On the front edge of the washbasin sits a small oval pale salmon-pink plastic soap dish with a bar of soap in it, clearly visible.
+      4. Directly above the washbasin: a plain rectangular wall mirror in a thin frame, reflecting only a soft blur of the opposite wall — no figures and nothing recognizable in it. Under the mirror, a narrow glass shelf with a tooth glass holding one cadmium red toothbrush — the only red object in the picture.
+      5. To the right of the mirror, in the upper third of the image (about 61–69% of the width): a small wooden wall shelf holding a spare lightbulb in a small open cardboard box.
+      6. Right, about 74–92% of the width: vertical painted water pipes running from floor to ceiling with a horizontal pipe across them; an old folded newspaper hangs over the horizontal pipe, its print only illegible grey dabs.
+    frame: |
+      Composition requirements (a game background in 16:9; the whole image is used):
+      - The line where the wall meets the floor runs at about 63% of the image height. Below it, the lower third of the image is calm, empty floor — plain square floor tiles — with no objects on it, because a dialogue window will cover it. The bathtub, the washbasin pedestal and the pipes rest on that line, above the lower third.
+      - The right third of the image is uncluttered: only the pipes with the newspaper and plain tiled wall there, no small details, because a character portrait will stand in front of it.
+      - Every listed object lies fully inside the frame: at least 5% away from the left and right edges and below the top 6% of the image; nothing important is cut off. Important objects sit in the middle band of the image, between about 8% and 63% of its height.
+      - The listed objects do not overlap one another.
+      - No people, no cockroaches, no insects and no animals anywhere; the mirror reflects nobody.
+      - No text, letters or numbers anywhere; the newspaper and the jars show only illegible brush marks.
+
+  - id: room
+    file: bg/room.png
+    kind: background
+    size: 1920x1088
+    mode: edit
+    content: |
+      A wide interior view of the main room of the same late-Soviet apartment in the evening, seen straight-on from adult eye level, facing one wall like a theatre stage set. Wallpaper with a faded pattern, a worn wooden floor, warm lamplight.
+
+      The objects, from left to right, each standing apart with plain wall visible between them, so that every object reads as a clear separate silhouette:
+      1. Far left, about 4–14% of the width: the edge of a polished wooden sideboard with glass doors and a few cups behind the glass, partly cut by the left edge of the picture — calm and not detailed.
+      2. Left, about 16–44% of the width and from about 10% to 46% of the image height: a large patterned carpet hanging on the wall, with a deep terracotta, ochre and brown geometric ornament.
+      3. Below the carpet, about 25–37% of the width: a small wooden bedside cabinet with a round brass mechanical alarm clock with two bells standing on top of it.
+      4. Center, about 46–62% of the width, in the upper half of the wall: a wooden wall bookshelf with a row of old books whose spines show only illegible dabs.
+      5. Along the bottom of the wall, across the whole width: a painted wooden skirting board (plinth) on the floor line. Near the center, at about 47–52% of the width, the plinth has a clearly visible narrow dark crack — a dark slit between the plinth and the wall, with nothing inside it.
+      6. Center-right, about 56–66% of the width: a low stool with a chessboard on it showing an unfinished game: a few pieces standing on the board and two lying beside it.
+      7. Right, about 72–92% of the width: a tall wooden wardrobe; one of its front legs is propped up by a thick dark green book lying flat on the floor under the leg. A cadmium red woollen scarf hangs from the wardrobe door knob — the only red object in the picture.
+    frame: |
+      Composition requirements (a game background in 16:9; the whole image is used):
+      - The line where the wall meets the floor, with the skirting board on it, runs at about 63% of the image height. Below it, the lower third of the image is calm, empty floor — plain worn floorboards — with no objects on it, because a dialogue window will cover it. The furniture, the stool and the book under the wardrobe leg rest on that line, above the lower third.
+      - The right third of the image is uncluttered: only the wardrobe and plain wall there, no small details, because a character portrait will stand in front of it.
+      - Every listed object except the sideboard lies fully inside the frame: at least 5% away from the left and right edges and below the top 6% of the image; nothing important is cut off. Important objects sit in the middle band of the image, between about 8% and 63% of its height.
+      - The listed objects do not overlap one another; the dark crack in the plinth is not hidden by anything.
+      - No people, no cockroaches, no insects and no animals anywhere.
+      - No text, letters or numbers anywhere; book spines show only illegible brush marks.
+
+  # 7. Улики в порядке таблицы ink-contract.md, раздел 2.
+  - id: evidence
+    file: sheets/evidence.png
+    kind: items
+    size: 2048x1152
+    mode: edit
+    grid: {rows: 3, cols: 4}
+    sprites:
+      - items/house_register.png
+      - items/slipper.png
+      - items/zhkh_receipt.png
+      - items/crumbs.png
+      - items/boric_acid.png
+      - items/lightbulb.png
+      - items/mirror.png
+      - items/hegel.png
+      - items/alarm_clock.png
+      - items/seneca_letters.png
+      - items/party_card.png
+      - items/soap_dish.png
+    slice:
+      multi_part: [items/crumbs.png]
+    content: |
+      An item sprite sheet for a game: twelve separate everyday objects, each painted on its own and slightly turned at a gentle angle, like an object illustration on a page of a Soviet children's encyclopedia. Each object is one compact shape and is shown complete.
+
+      The objects, in exactly this order, left to right and top to bottom:
+      Top row:
+      1. An official paper document: a single sheet with lines of illegible handwriting and a round purple stamp, one corner slightly curled.
+      2. One worn house slipper of brown checked felt, trodden down at the heel.
+      3. A utility bill: a small narrow paper slip with a printed grid of illegible marks and a scribbled signature.
+      4. Bread crumbs: a small compact heap of bread crumbs with a little piece of rye crust, all the crumbs heaped close together as one pile.
+      Middle row:
+      5. A small brown glass pharmacy jar with a blank paper label and a loose lid, white powder inside and a little white powder spilled right against the jar.
+      6. A clear glass incandescent lightbulb half pulled out of a small plain cardboard box.
+      7. A small round pocket mirror in a brass frame; its glass shows a warm cream reflection with a white highlight, not blue.
+      8. A thick hardcover book bound in dark green cloth, with worn corners and faint gold lines on the spine, no letters.
+      Bottom row:
+      9. A round mechanical alarm clock with two bells on top, a little hammer between them and two short feet; brass case, cream dial with tick marks and no numerals.
+      10. A thin, worn booklet with a soft cream paper cover decorated with a small drawn laurel wreath, a dried bay leaf sticking out of it as a bookmark.
+      11. A small closed cadmium red booklet with a small embossed gold star on its cover — the only red object on the sheet.
+      12. An oval pale salmon-pink plastic soap dish with its lid set ajar, a tiny scrap of cloth and a burnt match inside.
+    frame: |
+      Sprite sheet requirements (the sheet will be cut into separate sprites by a script):
+      - The image is divided into an invisible grid of 4 equal columns and 3 equal rows: 12 cells, each exactly one quarter of the image width and one third of its height. There is exactly one object in each cell, centered in its cell, filling about 60–70% of the cell.
+      - Every object keeps empty background around it of at least 12% of the cell size on every side. No object crosses into a neighboring cell or touches the edge of its cell, and the objects never touch each other.
+      - The background of the whole image is one perfectly flat, uniform, solid color #3DBBE0 (a clean bright sky blue), like a digital fill: no gradient, no paper texture, no brush strokes, no vignette, no table surface, no cast shadows, no glow and no outline around the objects. The gouache texture of the reference is used only inside the objects.
+      - This bright sky blue, and any cyan or turquoise, never appears inside the objects; the only blue allowed in the objects is a greyish dusty blue.
+      - No frames, borders, grid lines, panel separators, labels, names, numbers, captions or text anywhere; papers show only illegible brush marks.
+
+  # 8. Концовки: три вертикальные панели, нарезка без удаления фона.
+  - id: endings
+    file: sheets/endings.png
+    kind: endings
+    size: 2048x1152
+    mode: edit
+    grid: {rows: 1, cols: 3}
+    sprites:
+      - endings/all_gone.png
+      - endings/coexist.png
+      - endings/hero_leaves.png
+    content: |
+      Three separate illustrations side by side for the three endings of a game, painted for the same book about a tenant and the cockroach philosophers living in his late-Soviet apartment.
+
+      Left panel — "everyone is gone": the kitchen corner of the apartment at quiet early morning, completely empty: a white enamel sink with one drop falling from the tap, the small cabinet door under the sink standing open with nothing inside, a single dried bay leaf left on the edge of the sink, pale sunlight on the wallpaper. No people and no cockroaches. Calm, a little sad, very quiet.
+
+      Middle panel — "coexistence": evening tea at the kitchen table under a warm lamp. The tenant — a lanky, kind man in his forties with tousled hair, wearing a worn brown knitted cardigan — sits at the table holding a glass of tea in a metal glass holder. On the checked oilcloth around a saucer of bread crumbs sit six small cockroach philosophers drinking from thimbles: one wrapped in a white bedsheet toga with a bay-leaf wreath, a ginger one in a flat cap with a cadmium red bow, a scruffy one sitting in a pale salmon-pink soap dish, a sleepy one in a nightcap and a striped gown, one in a black turtleneck and round glasses, and an old bald one with a small white beard in a cream tunic. Warm, cozy, gently funny.
+
+      Right panel — "the tenant leaves": a dim stairwell of an old apartment block with two-tone painted walls. The same tenant in his brown cardigan, a coat over his arm, carries a small suitcase down the stairs, seen from behind. At the top of the stairs his apartment door stands ajar, and a few long cockroach antennae peek out of the gap, waving goodbye. Soft light from a stairwell window. Bittersweet.
+    frame: |
+      Layout requirements (the image will be cut into three pictures by a script):
+      - Three equal tall vertical panels side by side, each about 3 units wide and 5 units tall, separated by narrow vertical gutters of equal width and surrounded by a thin outer margin of the same width.
+      - The gutters and the outer margin are one perfectly flat, uniform, solid color #3DBBE0 (a clean bright sky blue), like a digital fill: no gradient, no texture, no shadows. This blue never appears inside the panels.
+      - Each panel is a complete rectangular painting with straight, clean edges, filling its panel entirely — no rounded corners, no torn or vignetted edges, no frame lines, no borders, no captions, no titles and no text.
+      - The three panels share the same light, palette and painting manner; the tenant looks the same in the middle and right panels.
+      - Important figures and objects stay inside the central part of each panel, away from its edges.
+
+  # 9. Титул.
+  - id: title
+    file: bg/title.png
+    kind: background
+    size: 1920x1088
+    mode: edit
+    content: |
+      The title screen background of the game: a landing in the stairwell of a late-Soviet apartment block, seen straight-on from adult eye level. The walls are painted in two tones — olive-green oil paint on the lower part, whitewash above — slightly worn and scuffed. Quiet evening light falls from a stairwell window outside the picture.
+
+      - In the right half of the picture, about 55–75% of the width and from about 8% to 66% of the height, stands the apartment's front door, upholstered in brown leatherette with rows of decorative upholstery buttons, a small round peephole and a metal handle. On the door hangs a small blank oval brass plaque with no text and no numbers on it.
+      - From the narrow dark gap under the door, two long thin cockroach antennae poke out and curl onto a worn doormat in front of the door. Only the antennae are visible; the cockroach itself stays hidden behind the door.
+      - On the wall to the right of the door: a small cadmium red doorbell button — the only red object in the picture.
+      - The left 45% of the picture is calm: mostly plain two-tone wall in soft light and, at the very left edge, a hint of a stair railing going down; a title card will cover this area.
+    frame: |
+      Composition requirements (a game title background in 16:9; the whole image is used):
+      - The floor line runs at about 66% of the image height; below it is the calm, plain stone floor of the landing with the doormat.
+      - The door, the plaque, the doorbell and the antennae lie fully inside the frame: at least 6% away from the right edge and below the top 6% of the image.
+      - The part of the picture to the right of the door is calm, with no small details.
+      - No people, no whole cockroaches and no animals anywhere; the only sign of life is the pair of antennae under the door.
+      - No text, letters or numbers anywhere: the plaque is blank, and any paper notice on the wall shows only illegible brush marks.
+
+  # HD-портреты: один персонаж на лист, 4 эмоции в ряд (сетка 1×4), спрайты вдвое крупнее.
+  - id: hd_seneca
+    file: sheets/hd_seneca.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/seneca_calm.png
+      - chars/seneca_smug.png
+      - chars/seneca_shaken.png
+      - chars/seneca_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Seneca, a stoic: warm-brown chitin; a torn scrap of white bedsheet draped like a Roman toga over one shoulder; a wreath of dried bay leaves on his head; a very straight, dignified back.
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: &portrait_frame_row |
+      Sprite sheet requirements (the sheet will be cut into separate sprites by a script):
+      - The image is divided into an invisible grid of 4 equal columns in a single row: 4 tall cells, each exactly one quarter of the image width and the full image height. There is exactly one figure in each cell, centered horizontally in its cell.
+      - Every figure keeps empty background around it of at least 8% of the cell width on the left and right. No part of any figure — antennae, props, suitcase — crosses into a neighboring cell or touches the edge of its cell, and the figures never touch each other.
+      - The background of the whole image is one perfectly flat, uniform, solid color #3DBBE0 (a clean bright sky blue), like a digital fill: no gradient, no paper texture, no brush strokes, no vignette, no floor, no ground line, no cast shadows, no glow and no outline around the figures. The gouache texture of the reference is used only inside the figures.
+      - This bright sky blue, and any cyan or turquoise, never appears inside the figures; the only blue allowed in the figures is a greyish dusty blue.
+      - No frames, borders, grid lines, panel separators, labels, names, numbers, captions or text anywhere.
+      - Every figure is shown complete from top to bottom, including the full length of the antennae; nothing is cropped.
+
+  - id: hd_ryzhiy
+    file: sheets/hd_ryzhiy.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/ryzhiy_calm.png
+      - chars/ryzhiy_smug.png
+      - chars/ryzhiy_shaken.png
+      - chars/ryzhiy_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Comrade Ryzhiy, a revolutionary: ginger-orange chitin; a worker's flat cap; a short dark brown leather jacket; a small cadmium red bow pinned on the chest; a rolled-up newspaper tucked under one upper arm in all four cells.
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: *portrait_frame_row
+
+  - id: hd_diogen
+    file: sheets/hd_diogen.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/diogen_calm.png
+      - chars/diogen_smug.png
+      - chars/diogen_shaken.png
+      - chars/diogen_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Diogenes, a cynic: scruffy and tousled, wearing no clothes. In all four cells he sits in the same small oval pale salmon-pink plastic soap dish, shown at the same size and from the same angle, and in one hand he holds a burnt-out matchstick upright like a lantern. Because he sits, his poses are: calm — sitting relaxed in the soap dish; smug — leaning back in the soap dish with upper arms crossed; shaken — half rising in the soap dish, eyes wide; defeated — slumped in the soap dish, hugging a small brown travel suitcase.
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the bottom of the soap dish) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: *portrait_frame_row
+
+  - id: hd_berkeley
+    file: sheets/hd_berkeley.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/berkeley_calm.png
+      - chars/berkeley_smug.png
+      - chars/berkeley_shaken.png
+      - chars/berkeley_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Berkeley, a sleepy solipsist, standing upright on two hind legs: a long cream nightcap with a tassel drooping to one side; a striped dressing gown in cream and greyish dusty blue with a belt; in one upper hand a small brass candlestick with a lit candle in all four cells; half-closed sleepy eyes in the calm and smug cells.
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: *portrait_frame_row
+
+  - id: hd_sartrakan
+    file: sheets/hd_sartrakan.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/sartrakan_calm.png
+      - chars/sartrakan_smug.png
+      - chars/sartrakan_shaken.png
+      - chars/sartrakan_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Jean-Paul Sartrakan, an existentialist: dark-brown chitin; a black turtleneck sweater; small round glasses on his face in ALL four cells; in all four cells he holds a stubbed-out cigarette end that is taller than himself — cream paper with an ochre filter, held upright beside him like a staff, the same size in every cell — and in another hand a thimble of coffee.
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: *portrait_frame_row
+
+  - id: hd_sokrat
+    file: sheets/hd_sokrat.png
+    kind: portraits
+    size: 2560x1440
+    mode: edit
+    grid: {rows: 1, cols: 4}
+    sprites:
+      - chars/sokrat_calm.png
+      - chars/sokrat_smug.png
+      - chars/sokrat_shaken.png
+      - chars/sokrat_defeated.png
+    content: |
+      A character sprite sheet for a game: one cockroach philosopher shown four times in a single row, in four emotions.
+
+      The character is an anthropomorphic cockroach from a Soviet children's book: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed.
+
+      The character — Socrates, an old sage: old and bald, with a small white beard; warm-brown chitin with a greyish tint; a plain cream tunic tied with a rope belt; barefoot. In the calm cell he looks up from below with a kind, knowing smile. He carries no props at all: no cigarette, no cup, no staff, no glasses — all of his hands are empty and visible (except the suitcase in the last cell).
+
+      The same character appears four times with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change, in this order from left to right:
+      1. calm — relaxed posture, arms resting, gentle neutral face, antennae softly curved.
+      2. smug — chin raised, half-closed eyes, a self-satisfied smirk, upper arms crossed on the chest, antennae curled.
+      3. shaken — eyes wide open, mouth open in surprise, leaning back, upper hands raised, antennae bent in a zigzag.
+      4. defeated — shoulders slumped, head lowered, sad eyes, antennae drooping, holding a small brown travel suitcase.
+    frame: *portrait_frame_row
+
+  # Второстепенные персонажи: три таракана на одном листе, столбец = персонаж, строки — calm и defeated
+  # (ячейка 1024x1024). smug и shaken второстепенным не рисуются: нарезка пишет их копией calm (copies).
+  - id: minor
+    file: sheets/minor.png
+    kind: portraits
+    size: 3072x2048
+    experimental_size: true
+    mode: edit
+    grid: {rows: 2, cols: 3}
+    sprites:
+      - chars/epikur_calm.png
+      - chars/wittgenstein_calm.png
+      - chars/nietzsche_calm.png
+      - chars/epikur_defeated.png
+      - chars/wittgenstein_defeated.png
+      - chars/nietzsche_defeated.png
+    copies:
+      chars/epikur_smug.png: chars/epikur_calm.png
+      chars/epikur_shaken.png: chars/epikur_calm.png
+      chars/wittgenstein_smug.png: chars/wittgenstein_calm.png
+      chars/wittgenstein_shaken.png: chars/wittgenstein_calm.png
+      chars/nietzsche_smug.png: chars/nietzsche_calm.png
+      chars/nietzsche_shaken.png: chars/nietzsche_calm.png
+    content: |
+      A character sprite sheet for a game: three different cockroach philosophers, each shown twice, in two emotions. The sheet has three columns and two rows. Each column is one character; the top row shows all three of them calm, the bottom row shows all three of them defeated. Exactly six figures in total.
+
+      Every character is an anthropomorphic cockroach from a Soviet children's book, standing upright on two hind legs: it has four arms (two upper and two lower), long expressive antennae, big round eyes with a white highlight, and smooth chitin with a segmented belly. Sweet and likeable, never creepy. Three-quarter front view, full figure, large and detailed. The three characters clearly differ from one another in build, chitin color and costume.
+
+      The characters, column by column from left to right:
+      1. Left column — Epicurus, a contented epicurean: round and plump, with a pleased, well-fed face; warm honey-amber chitin; a wreath of golden wheat ears on his head; a short light cream tunic; in one hand a bitten dry bread rusk, in another hand a small white cup.
+      2. Middle column — Wittgenstein, a strict logician: thin, tall and very upright; grey-green olive chitin; a brown tweed jacket with darker patches on the elbows, over a cream shirt with an open collar and no tie; a very attentive, piercing gaze and tightly pressed lips; he leans on a small black iron fireplace poker as on a walking cane.
+      3. Right column — Nietzsche, a fiery thinker: dark chestnut-brown chitin; an enormous bushy moustache that completely covers his mouth; a high domed forehead; a worn dark brown frock coat; a woollen olive-and-terracotta checked blanket wrapped over his shoulders, because he is always cold behind the radiator; burning eyes under sternly knitted brows.
+
+      Each character appears twice — once in each row, always in his own column — with identical height, body proportions, scale, costume, colors and props. In every cell the lowest point of the figure (the feet) rests on the same invisible horizontal baseline, about 8% above the bottom edge of the cell, and every figure, from the tips of the antennae to its lowest point, is about 80% of the cell height. Only the pose and the facial expression change between the rows:
+      - Top row, calm — relaxed posture, arms resting, the character's own gentle everyday face, antennae softly curved; each character holds his own props.
+      - Bottom row, defeated — shoulders slumped, head lowered, sad eyes, antennae drooping; each character keeps his costume and props and also holds a small brown travel suitcase in a lower hand.
+    frame: |
+      Sprite sheet requirements (the sheet will be cut into separate sprites by a script):
+      - The image is divided into an invisible grid of 3 equal columns and 2 equal rows: 6 cells, each exactly one third of the image width and one half of its height. There is exactly one figure in each cell, centered horizontally in its cell; there are no other figures anywhere.
+      - Every figure keeps empty background around it of at least 8% of the cell size on every side. No part of any figure — antennae, props, suitcase, poker, blanket — crosses into a neighboring cell or touches the edge of its cell, and the figures never touch each other; the antennae of the bottom row stay well below the feet of the top row.
+      - The background of the whole image is one perfectly flat, uniform, solid color #3DBBE0 (a clean bright sky blue), like a digital fill: no gradient, no paper texture, no brush strokes, no vignette, no floor, no ground line, no cast shadows, no glow and no outline around the figures. The gouache texture of the reference is used only inside the figures.
+      - This bright sky blue, and any cyan or turquoise, never appears inside the figures; the only blue allowed in the figures is a greyish dusty blue.
+      - No frames, borders, grid lines, panel separators, labels, names, numbers, captions or text anywhere.
+      - Every figure is shown complete from top to bottom, including the full length of the antennae; nothing is cropped.
+
+  # Фон сцены босса: за плинтусом.
+  - id: plinth
+    file: bg/plinth.png
+    kind: background
+    size: 1920x1088
+    mode: edit
+    content: |
+      A very low, close-up view of the junction of a wall and a wooden floor in the main room of the same late-Soviet apartment at night, seen from the height of a cockroach, facing the wall like a theatre stage set. Across the whole width runs a tall painted wooden skirting board (plinth), and in it, left of center at about 30–42% of the width, a narrow dark crack between the plinth and the wall: a slit of deep warm darkness, from which a faint warm glow, like candlelight, comes out onto the floorboards. The head of an old nail sticks out of the plinth beside the crack. Above the plinth: faded patterned wallpaper, huge at this scale, with a peeling corner. On the floorboards: a few crumbs, a ball of dust and a dropped matchstick, all enormous at this scale. The room beyond is in deep evening shadow with a soft lamplight glow from above.
+    frame: |
+      Composition requirements (a game background in 16:9; the whole image is used):
+      - The top edge of the plinth runs at about 55% of the image height; below it the plinth and the floorboards; the lower third of the image is calm floor with no important objects, because a dialogue window will cover it.
+      - The right third of the image is uncluttered: only plain plinth and wallpaper there, no small details, because a character portrait will stand in front of it.
+      - The crack and the glow are clearly visible and not hidden by anything.
+      - No people, no cockroaches, no insects and no animals anywhere.
+      - No text, letters or numbers anywhere.
+
+  # Экран «Вы ушли пить чай».
+  - id: tea
+    file: illustrations/tea.png
+    kind: illustration
+    size: 1024x1536
+    mode: edit
+    content: |
+      A single vertical illustration, like a page of the same book: a tired middle-aged man in a brown cardigan sits alone at a small kitchen table with a checked oilcloth, late at night, holding a glass of tea in a metal glass-holder with both hands and looking down into it with a resigned, gentle expression. On the table: a plate with a bread crust, a sugar bowl, one teaspoon. Warm light from a lamp above. In the far background, from under the sink cabinet, two tiny cockroach antennae peek out, barely noticeable. No text anywhere.
+    frame: |
+      Composition requirements (a vertical illustration in 2:3; the whole image is used):
+      - The man and the glass of tea are in the middle of the picture; the lower 15% of the image is calm tablecloth.
+      - No text, letters or numbers anywhere.

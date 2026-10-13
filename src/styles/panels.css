@@ -1,0 +1,187 @@
+/* ---- Модальная панель: лист в рамке поверх затемнённой сцены ---- */
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 14, 10, 0.6);
+}
+
+.panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 1260px;
+  max-height: 940px;
+  overflow: auto;
+  padding: 40px 60px 52px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+  padding-bottom: 12px;
+  border-bottom: 3px double var(--brown-dark);
+}
+
+.panel-title {
+  margin: 0;
+  font: 60px/1.1 var(--font-title);
+  font-weight: 400;
+  color: var(--terracotta-dark);
+}
+
+.panel-close {
+  padding: 6px 20px 4px;
+  font: 26px/1.1 var(--font-title);
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--brown-dark);
+  cursor: pointer;
+}
+
+.panel-close:hover {
+  background-color: var(--paper-wash);
+}
+
+.panel-empty {
+  margin: 0 0 24px;
+  font: italic 26px/1.45 var(--font-text);
+  color: var(--ink-soft);
+}
+
+/* ---- Улики: карманы на все улики справочника ---- */
+
+.panel--inventory {
+  width: 1200px;
+}
+
+.inventory {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 44px;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 136px);
+  grid-auto-rows: 136px;
+  gap: 14px;
+  align-content: start;
+}
+
+.inventory-tile,
+.inventory-slot {
+  box-sizing: border-box;
+}
+
+.inventory-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background-color: var(--paper-light);
+  border: 2px solid var(--brown);
+  box-shadow: 3px 4px 0 rgba(20, 12, 6, 0.25);
+  cursor: pointer;
+}
+
+.inventory-tile:hover {
+  background-color: var(--paper-wash);
+}
+
+.inventory-tile--selected {
+  border: 3px solid var(--terracotta);
+  background-color: var(--paper-wash);
+  box-shadow: 4px 5px 0 var(--shadow);
+}
+
+/* Пустой карман: улика ещё не найдена. */
+.inventory-slot {
+  border: 2px dashed rgba(107, 74, 50, 0.4);
+}
+
+.inventory-key {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font: 22px/1 var(--font-title);
+  color: var(--brown);
+}
+
+/* Улики нарезаны в прозрачный квадрат 256×256 с полем: в ячейке вписываются целиком, по центру. */
+.inventory-icon,
+.inventory-detail-icon {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(3px 4px 3px rgba(20, 12, 6, 0.35));
+}
+
+.inventory-icon {
+  width: 112px;
+  height: 112px;
+}
+
+.inventory-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 40px;
+  border-left: 2px solid rgba(59, 42, 30, 0.35);
+}
+
+.inventory-detail-icon {
+  width: 200px;
+  height: 200px;
+  margin-bottom: 8px;
+}
+
+.inventory-detail-name {
+  margin: 0 0 10px;
+  font: 40px/1.15 var(--font-title);
+  font-weight: 400;
+  color: var(--brown-dark);
+}
+
+.inventory-detail-text {
+  margin: 0 0 28px;
+  font: 28px/1.45 var(--font-text);
+}
+
+/* ---- Блокнот: школьная тетрадь в линейку с красными полями ---- */
+
+.panel--notebook {
+  background-color: var(--paper-light);
+}
+
+/* Линейки идут в ритме строк (48px) и только под записями; поля — красной линией. */
+.note-list {
+  list-style: none;
+  margin: 0 -60px -52px;
+  padding: 0 60px 52px 124px;
+  background:
+    linear-gradient(90deg, transparent 96px, rgba(208, 50, 31, 0.5) 96px 98px, transparent 98px),
+    repeating-linear-gradient(transparent 0 41px, rgba(69, 101, 123, 0.28) 41px 43px, transparent 43px 48px);
+}
+
+.note + .note {
+  margin-top: 48px;
+}
+
+.note-title {
+  margin: 0;
+  font: 34px/48px var(--font-title);
+  font-weight: 400;
+  color: var(--dusty-blue-dark);
+}
+
+.note-text {
+  margin: 0;
+  font: italic 28px/48px var(--font-text);
+  color: var(--ink);
+}

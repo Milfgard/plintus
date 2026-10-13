@@ -1,0 +1,9 @@
+# Хостинг ломается на CRLF: в репозитории все текстовые файлы — только с LF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ogg binary
+*.mp3 binary
+*.woff2 binary

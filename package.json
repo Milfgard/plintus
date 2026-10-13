@@ -1,0 +1,40 @@
+{
+  "name": "plintus",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Критика чистого плинтуса — диспут-новелла",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "node server/index.js",
+    "build": "npm run ink:build && npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "ink:build": "tsx tools/ink/build.ts",
+    "ink:check": "tsx tools/ink/check.ts",
+    "ink:balance": "tsx tools/ink/balance.ts",
+    "art:placeholders": "tsx tools/art/placeholders.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/pt-serif": "^5.3.0",
+    "@fontsource/underdog": "^5.3.0",
+    "gsap": "^3.15.0",
+    "inkjs": "^2.4.0",
+    "pixi.js": "^8.22.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.0.10",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
+  }
+}

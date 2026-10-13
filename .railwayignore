@@ -1,0 +1,14 @@
+# Не отправлять на Railway: сборка и зависимости собираются там, остальное для разработки.
+node_modules/
+dist/
+.env
+.env.*
+src/generated/
+tools/art/out/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+tests/e2e/screenshots/
+docs/
+*.pdf

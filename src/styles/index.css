@@ -1,0 +1,15 @@
+/*
+ * Интерфейс как страница советской детской книги 60–70-х: тёплая бумага с фактурой,
+ * книжный шрифт, рамки как у иллюстраций, палитра арт-библии, приборы вместо полосок.
+ * Все размеры — в логических пикселях сцены 1920×1080 (слой масштабируется целиком).
+ */
+@import './tokens.css';
+@import './stage.css';
+@import './controls.css';
+@import './dialog.css';
+@import './dispute.css';
+@import './hud.css';
+@import './panels.css';
+@import './map.css';
+@import './room.css';
+@import './screens.css';

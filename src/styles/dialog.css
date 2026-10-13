@@ -1,0 +1,225 @@
+/* Колонка у нижнего края: реплики над окном диалога. */
+.narrative {
+  position: absolute;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  /* Ярлык имени выступает над окном на 27px: зазор больше, чтобы он не упирался в реплики. */
+  gap: 46px;
+}
+
+/* В диспуте — слева, справа стоит портрет. */
+.narrative--dispute {
+  left: 48px;
+  width: 1180px;
+}
+
+/* Без диспута — по центру. */
+.narrative--story {
+  left: 340px;
+  width: 1240px;
+}
+
+/* ---- Окно диалога ---- */
+
+.dialog {
+  position: relative;
+  min-height: 236px;
+  box-sizing: border-box;
+  padding: 46px 56px 40px;
+  cursor: pointer;
+}
+
+/* Подпись говорящего — ярлык, наклеенный на край страницы. */
+.dialog-name {
+  position: absolute;
+  top: -27px;
+  left: 40px;
+  padding: 4px 22px 2px;
+  font: 36px/1.2 var(--font-title);
+  color: var(--paper-light);
+  background: var(--brown-dark);
+  border: 3px solid var(--brown-dark);
+  box-shadow: 3px 4px 0 var(--shadow);
+}
+
+.dialog-text {
+  margin: 0;
+  font: 33px/1.5 var(--font-text);
+  color: var(--ink);
+  text-align: left;
+}
+
+.dialog-rest {
+  visibility: hidden;
+}
+
+/* Рассказчик: протокол без подписи. */
+.speaker--narrator .dialog-text {
+  color: var(--ink-soft);
+}
+
+/* Жилец. */
+.speaker--hero .dialog-name {
+  background: var(--dusty-blue-dark);
+}
+
+/* Таракан. */
+.speaker--philosopher .dialog-name {
+  background: var(--terracotta);
+}
+
+/* Голос навыка: подпись и курсив в цвете навыка. */
+.speaker--voice .dialog-name {
+  color: var(--skill);
+  background: var(--paper-light);
+  border-color: var(--skill);
+}
+
+.speaker--voice .dialog-text {
+  color: var(--skill);
+  font-style: italic;
+}
+
+.speaker--voice {
+  border-color: var(--skill);
+}
+
+.dialog-dash {
+  color: var(--brown);
+}
+
+/* Подсказка «пробел — дальше», когда строка допечатана. */
+.dialog-next {
+  position: absolute;
+  right: 34px;
+  bottom: 18px;
+  font: 22px/1 var(--font-title);
+  color: var(--brown);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.dialog-next-key {
+  display: inline-block;
+  padding: 3px 10px 1px;
+  border: 2px solid var(--brown);
+  margin-right: 4px;
+}
+
+.dialog--awaiting[data-state='ready'] .dialog-next {
+  opacity: 0.85;
+  animation: dialog-next-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes dialog-next-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- Реплики ---- */
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.choice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Реплика — закладка из плотной бумаги с цветным корешком слева. */
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 24px 12px 18px;
+  font: 29px/1.35 var(--font-text);
+  color: var(--ink);
+  text-align: left;
+  background-color: var(--paper-light);
+  border: 2px solid var(--brown-dark);
+  border-left: 12px solid var(--ochre);
+  box-shadow: 4px 5px 0 var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease-out,
+    background-color 0.12s ease-out,
+    border-color 0.12s ease-out;
+}
+
+.choice:hover:not(:disabled) {
+  transform: translateX(8px);
+  background-color: var(--paper-wash);
+  border-left-color: var(--terracotta);
+}
+
+.choice-key {
+  flex: none;
+  min-width: 22px;
+  font: 32px/1 var(--font-title);
+  color: var(--terracotta-dark);
+}
+
+.choice-body {
+  flex: 1;
+}
+
+.choice-check {
+  font: 27px/1 var(--font-title);
+  color: var(--skill);
+  white-space: nowrap;
+}
+
+.choice--locked {
+  color: var(--muted);
+  background-color: #ddd3bf;
+  border-color: #9c907d;
+  border-left-color: #b3a891;
+  box-shadow: 2px 3px 0 rgba(20, 12, 6, 0.25);
+  cursor: not-allowed;
+}
+
+.choice--locked .choice-key,
+.choice--locked .choice-check {
+  color: var(--muted);
+}
+
+/* «Предъявить улику»: отдельная плашка терракотой со значком документа. */
+.present-button {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 28px 4px 12px;
+  font: 30px/1.1 var(--font-title);
+  color: var(--paper-light);
+  background-color: var(--terracotta);
+  border: 2px solid var(--brown-dark);
+  box-shadow: 4px 5px 0 var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.present-button:hover {
+  transform: translateX(8px);
+  background-color: #c4623f;
+}
+
+.present-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(2px 3px 2px rgba(20, 12, 6, 0.4));
+}

@@ -1,0 +1,82 @@
+/* Кнопка: бумажная плашка с типографским оттиском тени, нажимается «в бумагу». */
+.button {
+  font: 36px/1.1 var(--font-title);
+  color: var(--ink);
+  background-color: var(--paper-light);
+  border: 3px solid var(--brown-dark);
+  padding: 14px 36px 12px;
+  box-shadow: 5px 6px 0 var(--shadow);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.button:hover {
+  background-color: var(--paper-wash);
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 8px 0 var(--shadow);
+}
+
+.button:active {
+  transform: translate(4px, 5px);
+  box-shadow: 1px 1px 0 var(--shadow);
+}
+
+.button--primary {
+  color: var(--paper-light);
+  background-color: var(--terracotta);
+}
+
+.button--primary:hover {
+  background-color: #c4623f;
+}
+
+.button:focus-visible,
+.choice:focus-visible,
+.hud-button:focus-visible,
+.inventory-tile:focus-visible,
+.present-button:focus-visible,
+.panel-close:focus-visible {
+  outline: 3px dashed var(--ochre-dark);
+  outline-offset: 4px;
+}
+
+/* Условный знак таракана: план квартиры, отметки в комнатах, экспликация. */
+.roach-body {
+  fill: var(--terracotta);
+  stroke: var(--brown-dark);
+  stroke-width: 1.5;
+}
+
+.roach-leg,
+.roach-whisker {
+  fill: none;
+  stroke: var(--brown-dark);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.roach-seam {
+  stroke: var(--brown-dark);
+  stroke-width: 1;
+}
+
+/* Убыл: остался пунктирный контур. */
+.roach--gone .roach-body,
+.roach-icon--gone .roach-body {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+
+.roach--gone .roach-leg,
+.roach--gone .roach-whisker,
+.roach--gone .roach-seam,
+.roach-icon--gone .roach-leg,
+.roach-icon--gone .roach-whisker,
+.roach-icon--gone .roach-seam {
+  stroke: var(--muted);
+}
