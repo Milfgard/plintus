@@ -1,3 +1,5 @@
+// Copyright (C) 2026 Sergei Abdulmanov.
+// GPLv3 with the GSAP linking exception; see LICENSE-NOTICE.md.
 import { gsap } from 'gsap';
 import { Container, FillGradient, Graphics, Sprite, type Texture } from 'pixi.js';
 import { PORTRAIT_CANVAS, PORTRAIT_EXIT, PORTRAIT_SWAY } from '../data/art';

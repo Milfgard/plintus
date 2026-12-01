@@ -1,3 +1,5 @@
+// Copyright (C) 2026 Sergei Abdulmanov.
+// GPLv3 with the GSAP linking exception; see LICENSE-NOTICE.md.
 import { gsap } from 'gsap';
 import type { Graphics } from 'pixi.js';
 import type { GameStore } from '../../core/state';

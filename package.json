@@ -36,5 +36,14 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Milfgard/plintus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Milfgard/plintus/issues"
+  },
+  "homepage": "https://github.com/Milfgard/plintus#readme",
+  "license": "SEE LICENSE IN LICENSE-NOTICE.md"
 }

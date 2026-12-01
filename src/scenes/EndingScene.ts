@@ -1,3 +1,5 @@
+// Copyright (C) 2026 Sergei Abdulmanov.
+// GPLv3 with the GSAP linking exception; see LICENSE-NOTICE.md.
 import { gsap } from 'gsap';
 import { backgroundPath, ENDING_BACKGROUNDS, endingPath } from '../data/art';
 import { ENDINGS, type EndingId } from '../data/endings';

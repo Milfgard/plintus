@@ -1,3 +1,5 @@
+// Copyright (C) 2026 Sergei Abdulmanov.
+// GPLv3 with the GSAP linking exception; see LICENSE-NOTICE.md.
 import { gsap } from 'gsap';
 import type { GameState } from '../../core/state';
 import { backgroundPath } from '../../data/art';
